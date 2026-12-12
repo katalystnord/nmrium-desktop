@@ -3,14 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NMRium Desktop — offline NMR spectrum viewer</title>
-<meta name="description" content="A free, open-source native desktop app for viewing and processing NMR spectra — wraps Zakodium/cheminfo's NMRium in Electron. Runs fully offline, no server, no browser.">
+<title>NMRium Desktop: an offline NMR spectrum viewer</title>
+<meta name="description" content="A free, open-source native desktop app for viewing and processing NMR spectra. It wraps Zakodium/cheminfo's NMRium in Electron. Runs fully offline, no server, no browser.">
 <link rel="icon" href="assets/icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="assets/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  /* Palette lifted directly from NMRium's own brand mark (build/icon.png —
+  @font-face {
+    font-family: 'IBM Plex Sans'; font-style: normal; font-display: swap; font-weight: 100 700;
+    src: url(assets/fonts/ibm-plex-sans-latin-ext-wght-normal.woff2) format('woff2-variations');
+    unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  }
+  @font-face {
+    font-family: 'IBM Plex Sans'; font-style: italic; font-display: swap; font-weight: 100 700;
+    src: url(assets/fonts/ibm-plex-sans-latin-ext-wght-italic.woff2) format('woff2-variations');
+    unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+  }
+  @font-face {
+    font-family: 'IBM Plex Sans'; font-style: normal; font-display: swap; font-weight: 100 700;
+    src: url(assets/fonts/ibm-plex-sans-latin-wght-normal.woff2) format('woff2-variations');
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  @font-face {
+    font-family: 'IBM Plex Sans'; font-style: italic; font-display: swap; font-weight: 100 700;
+    src: url(assets/fonts/ibm-plex-sans-latin-wght-italic.woff2) format('woff2-variations');
+    unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+  }
+  /* Palette lifted directly from NMRium's own brand mark (build/icon.png:
      orange #EA580C, deep purple #2B143E) so this page reads as the same product family. */
   :root {
     --bg: #fdfbfa;
@@ -21,8 +39,7 @@
     --accent: #ea580c;
     --accent-strong: #b6430a;
     --accent-soft: #fdece0;
-    --accent-grad-1: #f97316;
-    --accent-grad-2: #c2410c;
+    --button: #c2410c;
     --dark: #2b143e;
     --code-bg: #f5f1f3;
     --shadow: 0 1px 2px rgba(43,20,62,0.05), 0 8px 24px rgba(43,20,62,0.08);
@@ -36,8 +53,7 @@
     --accent: #ff8a3d;
     --accent-strong: #ffb37a;
     --accent-soft: rgba(255,138,61,0.14);
-    --accent-grad-1: #ff8a3d;
-    --accent-grad-2: #ea580c;
+    --button: #c2410c;
     --dark: #2b143e;
     --code-bg: #241d2b;
     --shadow: 0 1px 2px rgba(0,0,0,0.25), 0 8px 30px rgba(0,0,0,0.4);
@@ -52,8 +68,7 @@
       --accent: #ff8a3d;
       --accent-strong: #ffb37a;
       --accent-soft: rgba(255,138,61,0.14);
-      --accent-grad-1: #ff8a3d;
-      --accent-grad-2: #ea580c;
+      --button: #c2410c;
       --dark: #2b143e;
       --code-bg: #241d2b;
       --shadow: 0 1px 2px rgba(0,0,0,0.25), 0 8px 30px rgba(0,0,0,0.4);
@@ -66,11 +81,11 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; overflow-x: clip; }
   a { color: var(--accent-strong); }
 
   header.nav {
@@ -132,7 +147,7 @@
   }
   .btn:active { transform: translateY(1px); }
   .btn-primary {
-    background: linear-gradient(135deg, var(--accent-grad-1), var(--accent-grad-2));
+    background: var(--button);
     color: #ffffff;
     box-shadow: var(--shadow);
   }
@@ -158,37 +173,16 @@
     font-size: clamp(1.5rem, 3vw, 1.9rem);
     letter-spacing: -0.01em;
     margin: 0 0 12px;
-    text-align: center;
   }
   .section-sub {
-    text-align: center;
     color: var(--text-dim);
-    max-width: 580px;
-    margin: 0 auto 40px;
+    max-width: 680px;
+    margin: 0 0 32px;
   }
+  .also { max-width: 760px; margin: 32px 0 0; padding-left: 1.2em; color: var(--text-dim); }
+  .also li { margin: 8px 0; }
+  .also strong { color: var(--text); }
 
-  .features {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 20px;
-  }
-  .feature {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 22px 20px;
-  }
-  .feature .icon {
-    width: 34px; height: 34px;
-    display: flex; align-items: center; justify-content: center;
-    background: var(--accent-soft);
-    color: var(--accent-strong);
-    border-radius: 8px;
-    margin-bottom: 14px;
-  }
-  .feature .icon svg { width: 19px; height: 19px; }
-  .feature h3 { margin: 0 0 6px; font-size: 1.02rem; }
-  .feature p { margin: 0; color: var(--text-dim); font-size: 0.92rem; }
 
   .gallery {
     display: grid;
@@ -212,42 +206,10 @@
   .gallery-item h3 { margin: 0 6px 4px; font-size: 0.98rem; }
   .gallery-item p { margin: 0 6px; color: var(--text-dim); font-size: 0.88rem; }
 
-  .dl-note {
-    margin-top: .85rem;
-    font-size: .8rem;
-    line-height: 1.5;
-    opacity: .72;
-    text-align: left;
-  }
-  .dl-note code {
-    font-size: .95em;
-    word-break: break-word;
-  }
-  .downloads {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
-  }
-  .dl-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 24px 20px;
-    text-align: center;
-  }
-  .dl-card .plat-icon {
-    width: 56px; height: 56px;
-    margin: 0 auto 14px;
-    border-radius: 50%;
-    background: var(--accent-soft);
-    color: var(--accent-strong);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .dl-card .plat-icon svg { width: 30px; height: 30px; }
-  .dl-card h3 { margin: 0 0 4px; font-size: 1.05rem; }
-  .dl-card p { margin: 0 0 16px; color: var(--text-dim); font-size: 0.85rem; }
-  .dl-card .btn { width: 100%; justify-content: center; padding: 10px 16px; font-size: 0.9rem; }
-  .dl-all { text-align: center; margin-top: 24px; font-size: 0.92rem; color: var(--text-dim); }
+  .dl-list { margin: 0 0 24px; padding-left: 1.2em; }
+  .dl-list li { margin: 4px 0; }
+  .dl-all { margin-top: 16px; font-size: 0.92rem; color: var(--text-dim); }
+  .dl-all code { font-size: 0.9em; }
 
   .credit-box {
     background: var(--surface);
@@ -255,10 +217,8 @@
     border-radius: 14px;
     padding: 36px 32px;
     max-width: 760px;
-    margin: 0 auto;
-    text-align: center;
   }
-  .credit-box img.mark { display: block; margin: 0 auto 18px; width: 40px; height: 40px; }
+  .credit-box img.mark { display: block; margin: 0 0 16px; width: 40px; height: 40px; }
   .credit-box p { color: var(--text-dim); margin: 0 0 10px; }
   .credit-box p:last-child { margin-bottom: 0; }
   .credit-box strong { color: var(--text); }
@@ -287,7 +247,6 @@
   </div>
   <nav class="nav-links">
     <a href="#features">Features</a>
-    <a href="#gallery">Gallery</a>
     <a href="#download">Download</a>
     <a href="https://github.com/katalystnord/nmrium-desktop">GitHub</a>
   </nav>
@@ -297,10 +256,6 @@
   <section class="hero" style="padding-top:8px;">
     <svg class="hero-bg" viewBox="0 0 1100 480" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
-        <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stop-color="#f97316"/>
-          <stop offset="1" stop-color="#c2410c"/>
-        </linearGradient>
         <radialGradient id="heroFade" cx="50%" cy="30%" r="65%">
           <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
           <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
@@ -310,7 +265,7 @@
         </mask>
       </defs>
       <!-- stylized NMR trace: baseline with a few peaks, echoing a real 1D spectrum -->
-      <g mask="url(#heroMask)" fill="none" stroke="url(#heroGrad)" stroke-width="1.6" stroke-linecap="round">
+      <g mask="url(#heroMask)" fill="none" stroke="#ea580c" stroke-width="1.6" stroke-linecap="round">
         <path d="M40 360
                  L300 358 L320 356 L340 355
                  L360 300 L370 150 L380 300
@@ -326,13 +281,13 @@
     <h1>Your NMR spectra,<br>right on your desktop.</h1>
     <p class="tagline">
       NMRium Desktop wraps Zakodium/cheminfo's open-source NMRium viewer in a native app.
-      Open, process, and assign NMR spectra fully offline — no browser, no server, no setup.
+      Open, process and assign NMR spectra fully offline, with no browser, server or setup.
     </p>
     <div class="cta-row">
-      <a class="btn btn-primary" href="https://github.com/katalystnord/nmrium-desktop/releases">⬇ Download for free</a>
-      <a class="btn btn-secondary" href="https://github.com/katalystnord/nmrium-desktop">★ Star on GitHub</a>
+      <a class="btn btn-primary" href="#download">Download</a>
+      <a class="btn btn-secondary" href="https://github.com/katalystnord/nmrium-desktop">Source on GitHub</a>
     </div>
-    <p class="free-note">Free &amp; open source, MIT &mdash; for Linux, Windows, and macOS</p>
+    <p class="free-note">Free and open source under the MIT licence, for Linux, Windows and macOS.</p>
 
     <div class="shot-frame">
       <img src="screenshot.png" alt="NMRium Desktop main window showing a loaded 1H spectrum">
@@ -340,63 +295,15 @@
   </section>
 
   <section id="features">
-    <h2>Everything NMRium offers, installed like an app</h2>
-    <p class="section-sub">
-      All the processing power of the web-based NMRium viewer, packaged so chemists who don't
-      want a browser tab or an install-and-pray PWA flow can just double-click and open a spectrum.
-    </p>
-    <div class="features">
-      <div class="feature">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg></div>
-        <h3>Native File → Open</h3>
-        <p>Real Open/Save dialogs and .dx/.jdx file associations &mdash; double-click a spectrum to open it.</p>
-      </div>
-      <div class="feature">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg></div>
-        <h3>Raw vendor formats</h3>
-        <p>Bruker, JEOL, and Varian/Agilent import, alongside JCAMP-DX &mdash; not just one file type.</p>
-      </div>
-      <div class="feature">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div>
-        <h3>Full processing core</h3>
-        <p>Auto-phase correction, five baseline algorithms, linear prediction, and Levenberg-Marquardt peak fitting.</p>
-      </div>
-      <div class="feature">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1"/></svg></div>
-        <h3>Prediction &amp; simulation</h3>
-        <p>Structure-based 1D/2D prediction (¹H, ¹³C, COSY, HSQC, HMBC) plus a full spin-system simulator.</p>
-      </div>
-      <div class="feature">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8z"/></svg></div>
-        <h3>Import Molecule</h3>
-        <p>Bring in a .mol/.sdf structure (e.g. from Ketcher) for atom-to-peak assignment.</p>
-      </div>
-      <div class="feature">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h7"/></svg></div>
-        <h3>Workspace presets</h3>
-        <p>Switch between Default, 1D Processing, Prediction, Assignment, Simulation, and more.</p>
-      </div>
-      <div class="feature">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
-        <h3>Fully offline</h3>
-        <p>No server, no browser install flow &mdash; your spectra and files never leave your machine.</p>
-      </div>
-      <div class="feature">
-        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 114 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></div>
-        <h3>Unmodified upstream</h3>
-        <p>Built from NMRium's own pinned source &mdash; same processing and rendering logic, no forks.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="gallery">
-    <h2>See it in action</h2>
-    <p class="section-sub">A few corners of the app, straight from a real running build.</p>
+    <h2>What you get</h2>
+    <p class="section-sub">The whole of NMRium, installed like any other program: open a spectrum
+      with a double-click, with no browser tab and nothing to install from a web page. These are
+      screenshots of a running build.</p>
     <div class="gallery">
       <div class="gallery-item">
         <div class="shot"><img src="assets/shots/spectrum.png" alt="A 1H NMR spectrum of coffee opened directly from the command line / file association" loading="lazy"></div>
         <h3>Open and view instantly</h3>
-        <p>Double-click a file, or pass it on launch &mdash; it's on screen in seconds.</p>
+        <p>Double-click a file, or name it on the command line, and it opens.</p>
       </div>
       <div class="gallery-item">
         <div class="shot"><img src="assets/shots/workspace.png" alt="The workspace switcher showing Simple NMR analysis, 1D multiple spectra analysis, and NMR spectra assignment presets" loading="lazy"></div>
@@ -406,82 +313,51 @@
       <div class="gallery-item">
         <div class="shot"><img src="assets/shots/empty-state.png" alt="The empty state showing supported drag-and-drop formats: JCAMP-DX, Bruker folder, Jeol jdf, or NMRium file" loading="lazy"></div>
         <h3>Broad format support</h3>
-        <p>JCAMP-DX, Bruker folders, JEOL jdf, or a saved .nmrium archive &mdash; drag, drop, done.</p>
+        <p>Drop in a JCAMP-DX file, a Bruker folder, a JEOL jdf file or a saved .nmrium archive.</p>
       </div>
     </div>
+    <ul class="also">
+      <li><strong>Native files.</strong> Real Open and Save dialogs, and .dx and .jdx files open in
+        NMRium Desktop from your file manager.</li>
+      <li><strong>Raw vendor data.</strong> Bruker, JEOL and Varian/Agilent import, alongside JCAMP-DX.</li>
+      <li><strong>Processing.</strong> Automatic phase correction, five baseline algorithms, linear
+        prediction and Levenberg-Marquardt peak fitting.</li>
+      <li><strong>Prediction and simulation.</strong> 1D and 2D spectra predicted from a structure
+        (<sup>1</sup>H, <sup>13</sup>C, COSY, HSQC, HMBC), and a spin-system simulator.</li>
+      <li><strong>Assignment.</strong> Import a .mol or .sdf structure (from Ketcher, for example) and
+        assign its atoms to peaks.</li>
+      <li><strong>Offline.</strong> No server: your spectra never leave your computer.</li>
+    </ul>
   </section>
 
   <section id="download">
     <h2>Download</h2>
-    <p class="section-sub">Pick your platform. Builds are currently unsigned, so expect a SmartScreen or Gatekeeper warning on first launch.</p>
-    <div class="downloads">
-      <div class="dl-card">
-        <div class="plat-icon">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <ellipse cx="12" cy="14.5" rx="6" ry="7"/>
-            <circle cx="12" cy="6" r="4"/>
-            <ellipse cx="12" cy="15.5" rx="3" ry="5" fill="var(--accent-soft)"/>
-            <circle cx="10.3" cy="5.5" r="0.7" fill="var(--accent-soft)"/>
-            <circle cx="13.7" cy="5.5" r="0.7" fill="var(--accent-soft)"/>
-            <ellipse cx="9" cy="21.3" rx="1.9" ry="0.9"/>
-            <ellipse cx="15" cy="21.3" rx="1.9" ry="0.9"/>
-          </svg>
-        </div>
-        <h3>Linux</h3>
-        <p>.deb package &mdash; recommended</p>
-        <a class="btn btn-primary" href="https://github.com/katalystnord/nmrium-desktop/releases">Download</a>
-        <p class="dl-note">A portable AppImage is published too, and needs nothing installed.
-        If you have an older download (v2.5.0 or earlier) that exits with
-        <code>error loading libfuse.so.2</code>, take a newer release &mdash; current builds
-        use a statically-linked runtime with no FUSE dependency.</p>
-      </div>
-      <div class="dl-card">
-        <div class="plat-icon">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <rect x="2" y="2" width="9" height="9" rx="1"/>
-            <rect x="13" y="2" width="9" height="9" rx="1"/>
-            <rect x="13" y="13" width="9" height="9" rx="1"/>
-            <rect x="2" y="13" width="9" height="9" rx="1"/>
-          </svg>
-        </div>
-        <h3>Windows</h3>
-        <p>NSIS installer (.exe)</p>
-        <a class="btn btn-primary" href="https://github.com/katalystnord/nmrium-desktop/releases">Download</a>
-      </div>
-      <div class="dl-card">
-        <div class="plat-icon">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12.9 7.4c-.9 0-1.9.5-2.5.5-.6 0-1.5-.5-2.4-.5-1.9 0-3.9 1.6-3.9 4.9 0 2.1.8 4.4 1.8 5.9.9 1.3 1.7 2.4 2.9 2.4 1.1 0 1.6-.7 2.9-.7 1.3 0 1.7.7 2.9.7 1.2 0 2-1.1 2.7-2.2.5-.8.8-1.3 1.1-2.1-2.8-1.1-3.3-4.9-.5-6.6-.8-1.1-2.1-1.7-3.1-1.7z"/>
-            <path d="M12.7 6.3c.5-.6.9-1.5.8-2.3-.7 0-1.6.5-2.1 1.1-.5.5-.9 1.4-.8 2.2.8.1 1.6-.4 2.1-1z"/>
-          </svg>
-        </div>
-        <h3>macOS</h3>
-        <p>DMG disk image</p>
-        <a class="btn btn-primary" href="https://github.com/katalystnord/nmrium-desktop/releases">Download</a>
-      </div>
-    </div>
-    <p class="dl-all">All installers are published on the <a href="https://github.com/katalystnord/nmrium-desktop/releases">GitHub Releases page</a>. Optional sample/teaching data ships as a separate companion package &mdash; see the README.</p>
+    <p class="section-sub">Builds are not signed yet, so Windows SmartScreen and macOS Gatekeeper warn the first time you start the app.</p>
+    <ul class="dl-list">
+      <li><strong>Linux:</strong> a .deb package, or a portable AppImage that needs nothing installed</li>
+      <li><strong>Windows:</strong> an installer (.exe)</li>
+      <li><strong>macOS:</strong> a DMG disk image, for Intel or Apple silicon</li>
+    </ul>
+    <p><a class="btn btn-primary" href="https://github.com/katalystnord/nmrium-desktop/releases/latest">Download from GitHub Releases</a></p>
+    <p class="dl-all">An AppImage from v2.5.0 or earlier can stop with <code>error loading libfuse.so.2</code>;
+      newer ones carry their own runtime and do not need FUSE.</p>
+    <p class="dl-all">Sample and teaching spectra come as a separate package; the README says how to get them.</p>
   </section>
 
   <section>
-    <h2>Free, open, and built on NMRium</h2>
+    <h2>Built on NMRium</h2>
     <div class="credit-box">
       <img class="mark" src="assets/icon.png" alt="NMRium logo">
       <p>
-        NMRium Desktop is a desktop spectrum viewer, lovingly built on top of
-        <strong>NMRium</strong>, the excellent open-source NMR processing component
-        built and maintained by <strong>Zakodium</strong>/cheminfo, with EU Horizon 2020
-        grant funding.
-      </p>
-      <p>
-        All of the actual chemistry &mdash; processing, prediction, assignment, rendering &mdash;
-        is NMRium, built from its own pinned source, unmodified. This project just makes it
-        installable, offline, and file-association-friendly for chemists who'd rather not run
-        a browser tab.
+        <strong>NMRium</strong> is the open-source NMR processing component made and maintained
+        by <strong>Zakodium</strong> and cheminfo, with EU Horizon 2020 funding. All of the chemistry
+        here (processing, prediction, assignment, rendering) is theirs, built unmodified from NMRium's
+        own pinned source. NMRium Desktop makes it installable and offline, and lets your file
+        manager open spectra in it.
       </p>
       <p>
         Thank you to the Zakodium/cheminfo team for building and open-sourcing NMRium under
-        the MIT license. Bug reports, ideas, and contributions are always welcome.
+        the MIT licence. Bug reports, ideas and contributions are welcome.
       </p>
     </div>
   </section>
